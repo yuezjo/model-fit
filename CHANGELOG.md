@@ -1,12 +1,12 @@
 # Release notes
 
+## 0.3.0-preview
+
+- Use `$model-fit` for Quality, Balanced and Economy in one table.
+- See whether your current settings fit and when switching could help.
+- Skip further model prompts with **Finish the rest**.
+- The installer backs up the previous entries during upgrades.
+
 ## 0.2.2-preview
 
-Public Preview of Model Fit.
-
-- Four model-selection entries: Goldilocks, Cheapskate, and a staged version of each.
-- Recommendations based on available model and effort options, with manual selection and confirmation before execution.
-- Complete English and Chinese user manuals.
-- A full-project download and a lightweight four-skill download.
-
-[Release and downloads](https://github.com/yuezjo/model-fit/releases/tag/v0.2.2-preview)
+The previous public preview offered four separate entries.

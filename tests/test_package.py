@@ -31,10 +31,10 @@ class PackageTests(unittest.TestCase):
 
     def test_rejects_mutated_releases(self):
         mutations = {
-            'implicit': ('skills/model-fit-goldilocks/agents/openai.yaml', lambda x: x.replace('false', 'true')),
-            'wrong-name': ('skills/model-fit-goldilocks/SKILL.md', lambda x: x.replace('name: "model-fit-goldilocks"', 'name: "wrong-name"')),
-            'unmarked-example': ('skills/model-fit-goldilocks/assets/availability.example.json', lambda x: x.replace('"example_only": true', '"example_only": false')),
-            'reference': ('skills/model-fit-goldilocks/SKILL.md', lambda x: x.replace('(references/availability.md)', '(references/missing.md)')),
+            'implicit': ('skills/model-fit/agents/openai.yaml', lambda x: x.replace('false', 'true')),
+            'wrong-name': ('skills/model-fit/SKILL.md', lambda x: x.replace('name: "model-fit"', 'name: "wrong-name"')),
+            'unmarked-example': ('skills/model-fit/assets/availability.example.json', lambda x: x.replace('"example_only": true', '"example_only": false')),
+            'reference': ('skills/model-fit/SKILL.md', lambda x: x.replace('(references/availability.md)', '(references/missing.md)')),
         }
         for label, (rel, mutate) in mutations.items():
             with self.subTest(label=label), tempfile.TemporaryDirectory() as temp:
@@ -43,6 +43,19 @@ class PackageTests(unittest.TestCase):
                 p = candidate / rel
                 p.write_text(mutate(p.read_text(encoding='utf-8')), encoding='utf-8')
                 self.assertTrue(check_package(candidate))
+
+    def test_install_manifest_includes_all_generated_files(self):
+        import install
+        installed = {Path("skills/model-fit") / name for name in install.PAYLOAD}
+        self.assertEqual(set(render_outputs()), installed)
+        self.assertEqual(install.NAMES, ("model-fit",))
+
+    def test_extra_entry_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate = Path(temp) / "candidate"
+            shutil.copytree(ROOT, candidate, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".git"))
+            shutil.copytree(candidate / "skills/model-fit", candidate / "skills/unexpected")
+            self.assertTrue(check_package(candidate))
 
     def test_no_private_profile_in_release(self):
         for p in ROOT.rglob('*'):

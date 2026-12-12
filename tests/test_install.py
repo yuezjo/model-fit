@@ -50,7 +50,34 @@ class InstallTests(unittest.TestCase):
             self.assertEqual((dest / relative).read_bytes(), (self.source / 'skills' / self.name / relative).read_bytes())
         self.assertEqual([p.name for p in self.target.iterdir()], [self.name])
 
-    def test_install_all_four(self):
+    def legacy(self, names=None):
+        for name in (names or install.LEGACY):
+            old = self.target / name
+            old.mkdir(parents=True)
+            (old / 'SKILL.md').write_text(f'---\nname: "{name}"\n---\nLegacy.\n', encoding="utf-8")
+            (old / 'extra.txt').write_text(name, encoding="utf-8")
+
+    def test_migrate_all_four(self):
+        self.legacy()
+        before = {p.relative_to(self.target): p.read_bytes() for p in self.target.rglob('*') if p.is_file()}
+        plan = self.plan()
+        self.assertEqual([p.action for p in plan], ['install'] + ['archive'] * 4)
+        self.assertEqual(before, {p.relative_to(self.target): p.read_bytes() for p in self.target.rglob('*') if p.is_file()})
+        backup = install.apply_plan(plan)
+        self.assertNotIn(self.target, backup.parents)
+        self.assertEqual(before, {p.relative_to(backup): p.read_bytes() for p in backup.rglob('*') if p.is_file()})
+        self.assertEqual(list(self.target.iterdir()), [self.target / 'model-fit'])
+        self.assertIsNone(install.apply_plan(self.plan()))
+
+    def test_archive_with_existing_current_install(self):
+        self.initial_install()
+        self.legacy(install.LEGACY[:1])
+        (self.target / 'unrelated').mkdir()
+        backup = install.apply_plan(self.plan())
+        self.assertTrue((backup / install.LEGACY[0] / 'extra.txt').is_file())
+        self.assertEqual({p.name for p in self.target.iterdir()}, {'model-fit', 'unrelated'})
+
+    def test_install_all_current_entries(self):
         install.apply_plan(self.plan(install.NAMES))
         self.assertEqual({p.name for p in self.target.iterdir()}, set(install.NAMES))
 
@@ -149,7 +176,8 @@ class InstallTests(unittest.TestCase):
             self.plan()
 
     def test_all_targets_validated_before_any_apply(self):
-        bad = self.target / install.NAMES[1]
+        bad = self.target / install.LEGACY[-1]
+        self.legacy(install.LEGACY[:1])
         bad.mkdir(parents=True)
         (bad / 'do-not-touch').write_text('x', encoding='utf-8')
         with self.assertRaises(install.InstallError):
@@ -170,19 +198,51 @@ class InstallTests(unittest.TestCase):
         self.assertEqual((dest / 'SKILL.md').read_bytes(), before)
         self.assertFalse(list(self.target.parent.glob('.model-fit-stage-*')))
 
-    def test_batch_failure_removes_new_partial_install(self):
+    def test_failed_second_archive_restores_first(self):
+        self.legacy()
+        initial = {p: p.read_bytes() for p in self.target.rglob('*') if p.is_file()}
         original = os.replace
         count = [0]
         def fail_second(src, dst):
-            if '.model-fit-stage-' in str(src):
+            if Path(src).parent == self.target:
                 count[0] += 1
                 if count[0] == 2:
                     raise OSError('synthetic second install failure')
             return original(src, dst)
         with mock.patch.object(install.os, 'replace', side_effect=fail_second):
             with self.assertRaises(install.InstallError):
-                install.apply_plan(self.plan(install.NAMES[:2]))
-        self.assertFalse(self.target.exists())
+                install.apply_plan(self.plan())
+        self.assertEqual(initial, {p: p.read_bytes() for p in self.target.rglob('*') if p.is_file()})
+        self.assertFalse((self.target / self.name).exists())
+
+    def test_failure_after_archiving_restores_every_directory(self):
+        self.old_install()
+        self.legacy()
+        initial = {p: p.read_bytes() for p in self.target.rglob('*') if p.is_file()}
+        original = os.replace
+        def fail_install(src, dst):
+            if '.model-fit-stage-' in str(src):
+                raise OSError('synthetic activation failure')
+            return original(src, dst)
+        with mock.patch.object(install.os, 'replace', side_effect=fail_install):
+            with self.assertRaisesRegex(install.InstallError, 'were restored'):
+                install.apply_plan(self.plan())
+        self.assertEqual(initial, {p: p.read_bytes() for p in self.target.rglob('*') if p.is_file()})
+
+    def test_reject_legacy_link(self):
+        elsewhere = self.base / 'elsewhere'
+        elsewhere.mkdir()
+        self.target.mkdir(parents=True)
+        self.make_symlink(elsewhere, self.target / install.LEGACY[-1])
+        with self.assertRaises(install.InstallError):
+            self.plan()
+
+    def test_wrong_legacy_name_refused(self):
+        self.legacy()
+        (self.target / install.LEGACY[-1] / 'SKILL.md').write_text('---\nname: "other"\n---\n')
+        with self.assertRaises(install.InstallError):
+            self.plan()
+        self.assertEqual(len(list(self.target.iterdir())), 4)
 
     def make_symlink(self, target, link):
         try:

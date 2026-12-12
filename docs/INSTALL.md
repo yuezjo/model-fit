@@ -1,37 +1,22 @@
-# Installation and safe updates
+# Local installation and recovery
 
-Target: local Codex skill discovery. See [official references](SOURCES.md). A correctly copied folder does not prove model behavior in a live client.
+Copy the complete `model-fit` folder to `~/.agents/skills/` or a repository's `.agents/skills/`. Keep the agent metadata, scripts, references and assets together. For the full package, prefer the included Python 3.9+ installer for updates.
 
-## Manual
+## Preview before applying
 
-Copy any complete folder under `skills/` to `~/.agents/skills/`, or to `<project>/.agents/skills/` for a repository-local install. Do not copy only `SKILL.md`. Avoid installing the same name in multiple overlapping locations.
+From the extracted project, run `python3 install.py`. To inspect a different scan directory, add `--target <directory>` to both preview and application. The installer operates only on that target.
 
-For updates, back up the old folder somewhere outside `.agents/skills/` before replacing release files. The optional installer below handles this for ordinary, non-symlinked local installations.
+- **INSTALL** creates the single entry.
+- **KEEP** leaves a matching current folder unchanged.
+- **UPDATE** backs up a matching entry and replaces its release files. Extra local files remain in the new folder.
+- **ARCHIVE** moves each recognized Goldilocks or Cheapskate entry, including staged entries and personal additions, intact into the backup area. Old customizations stay in that backup for manual review.
 
-## Optional installer
+Run `python3 install.py --apply` to apply the plan. Reload the client if needed. The optional installer uses only the standard library. It never runs discovery, edits the host configuration, opens the private calibration file or changes other skill roots.
 
-Python 3.9+ standard library; no pip packages, network, host-config editing, or model calls.
+Backups use `<target-parent>/model-fit-backups/<timestamp-id>/` outside the scan directory. The installer validates names, rejects symlinks and Git checkouts, stages a replacement and rolls back ordinary write failures. Avoid concurrent edits. An interrupted machine may require manual restoration. Preserve the printed backup directory if rollback fails.
 
-```bash
-python3 install.py
-python3 install.py --apply
-```
+## Restore
 
-The first command previews. The second installs all four or updates existing matching folders. An identical install is left alone. Narrow the selection or target only when needed:
+Stop using the affected entries. Move the new `model-fit/` folder to a safe location outside the scan directory. Copy the desired backed-up folders into their original locations. Leave unrelated skills untouched. Reload the client and confirm the expected entries. Private calibration is stored separately.
 
-```bash
-python3 install.py --apply --skill model-fit-goldilocks
-python3 install.py --apply --target /absolute/project/.agents/skills
-```
-
-Existing release files are replaced; extra local files are preserved. Backups go under `<target-parent>/model-fit-backups/<timestamp-id>/`, not inside the scanned skill directory. The exact successful backup path is printed. Private calibration outside the install is never opened or changed.
-
-The installer validates all selected destinations first. It stages replacement folders, backs up matching old folders, and attempts rollback on ordinary write failures. This is not a power-loss-safe transaction; do not edit the folders concurrently. If rollback cannot finish, preserve the reported backup directory and inspect it before retrying.
-
-It refuses unknown skill names, unrelated existing directories, Git checkouts/worktrees, symlinked paths, and file/directory conflicts. Symlink users should manage their installation manually. It does not auto-detect or install into other clients, remove old backups, write credentials, or add a server.
-
-## Restore or remove
-
-Stop using the affected skill. Move its current folder aside, outside the scan root, then copy the matching backed-up folder into the original location. Do not leave both versions under scanned skill paths. Backups are not activated automatically.
-
-To remove a locally copied skill, delete only its `model-fit-...` folder after preserving any personal additions. Calibration is separate and remains unless you explicitly remove it. There is no bundled destructive uninstall command.
+If installing manually, back up the active and earlier folders outside the scan root first. Avoid duplicate copies in overlapping roots. Symlinked installations need manual management.

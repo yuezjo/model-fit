@@ -1,66 +1,41 @@
 #!/usr/bin/env python3
-"""Build four self-contained skill folders from one maintained rule set.
+"""Build the self-contained Model Fit skill from one maintained rule set.
 
 Python 3.9+; standard library only. Does not install skills or touch user settings.
 """
 from __future__ import annotations
 
 import argparse
-import json
+import posixpath
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VARIANTS = (
-    ("goldilocks", "whole-task", "Goldilocks", "Conservative model advice; confirm before execution"),
-    ("cheapskate", "whole-task", "Cheapskate", "Budget-minded model advice; confirm before execution"),
-    ("goldilocks", "staged", "Goldilocks · Staged", "Conservative model advice with stage-by-stage approval"),
-    ("cheapskate", "staged", "Cheapskate · Staged", "Budget-minded model advice with stage-by-stage approval"),
-)
-
-
-def read_source(relative: str) -> str:
-    return (ROOT / "sources" / relative).read_text(encoding="utf-8").strip()
+NAME = "model-fit"
+FILES = {
+    "SKILL.md": "skill.template.md",
+    "agents/openai.yaml": "openai.yaml",
+    "references/availability.md": "availability.md",
+    "references/model-selection.md": "model-selection.md",
+    "references/recovery.md": "recovery.md",
+    "assets/availability.example.json": "availability.example.json",
+    "scripts/discover.py": "discover.py",
+}
 
 
 def render_outputs() -> dict[Path, str]:
-    outputs: dict[Path, str] = {}
-    template = read_source("skill.template.md")
-    for strategy, workflow, title, short_description in VARIANTS:
-        name = f"model-fit-{strategy}" + ("-staged" if workflow == "staged" else "")
-        scope = "the current stage of a justified staged workflow" if workflow == "staged" else "the whole submitted task"
-        policy = "Conservative" if strategy == "goldilocks" else "Budget-minded"
-        description = (
-            f"Explicit model-selection preflight only. {policy} advice for {scope}; "
-            "recommend available model/effort choices, then pause for confirmation."
-        )
-        values = {
-            "NAME_YAML": json.dumps(name),
-            "DESCRIPTION_YAML": json.dumps(description),
-            "TITLE": f"Model Fit · {title}",
-            "STRATEGY": read_source(f"strategies/{strategy}.md"),
-            "WORKFLOW": read_source(f"workflows/{workflow}.md"),
-            "CARD_RULES": ("Precede the card with the brief stage proposal; confirmation authorizes ONLY the named current stage." if workflow == "staged" else "State that confirmation covers the whole submitted task."),
-            "COMPLETION": read_source(f"workflows/{workflow}-completion.md").replace("{{NAME}}", name),
-        }
-        text = template
-        for key, value in values.items():
-            text = text.replace("{{" + key + "}}", value)
+    outputs = {}
+    destinations = {source: dest for dest, source in FILES.items()}
+    for dest, source in FILES.items():
+        text = (ROOT / "sources" / source).read_text(encoding="utf-8")
+        if source.endswith(".md"):
+            # Maintained files are siblings. Resolve links again for the installed layout.
+            for origin, target in destinations.items():
+                path = posixpath.relpath(target, posixpath.dirname(dest) or ".")
+                text = text.replace(f"]({origin})", f"]({path})")
         if re.search(r"\{\{[A-Z_]+\}\}", text):
-            raise ValueError(f"Unresolved template marker in {name}")
-        base = Path("skills") / name
-        outputs[base / "SKILL.md"] = text + "\n"
-        prompt = f"Use ${name} to assess this task, recommend an available configuration, and stop before execution."
-        outputs[base / "agents" / "openai.yaml"] = (
-            "interface:\n"
-            f"  display_name: {json.dumps('Model Fit · ' + title, ensure_ascii=False)}\n"
-            f"  short_description: {json.dumps(short_description)}\n"
-            f"  default_prompt: {json.dumps(prompt)}\n"
-            "policy:\n"
-            "  allow_implicit_invocation: false\n"
-        )
-        outputs[base / "references" / "availability.md"] = read_source("availability.md") + "\n"
-        outputs[base / "assets" / "availability.example.json"] = read_source("availability.example.json") + "\n"
+            raise ValueError(f"Unresolved template marker in {source}")
+        outputs[Path("skills") / NAME / dest] = text
     return outputs
 
 
@@ -82,7 +57,7 @@ def main() -> int:
         print("Generated files differ; run python3 tools/build.py:")
         print("\n".join(stale))
         return 1
-    print(f"{'Verified' if args.check else 'Built'} {len(outputs)} files across {len(VARIANTS)} skill folders.")
+    print(f"{'Verified' if args.check else 'Built'} {len(outputs)} files for ${NAME}.")
     return 0
 
 

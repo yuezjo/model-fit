@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-from build import ROOT, VARIANTS, render_outputs
+from build import ROOT, NAME, render_outputs
 
 
 def check_package(root: Path) -> list[str]:
@@ -28,12 +28,14 @@ def check_package(root: Path) -> list[str]:
         if path.is_file():
             require(path.read_text(encoding="utf-8") == expected, f"Stale or altered generated file: {relative}")
 
-    expected_names = {
-        f"model-fit-{strategy}" + ("-staged" if workflow == "staged" else "")
-        for strategy, workflow, _, _ in VARIANTS
-    }
+    expected_names = {NAME}
+    actual_files = {f.relative_to(root) for f in (root / "skills").rglob("*")
+                    if f.is_file() and "__pycache__" not in f.parts}
+    require(actual_files == set(expected_outputs), "Unexpected or missing runtime files")
+    for path in (root / "skills").rglob("*"):
+        require(not path.is_symlink(), f"Linked runtime file: {path}")
     actual_names = {p.name for p in (root / "skills").iterdir() if p.is_dir()} if (root / "skills").is_dir() else set()
-    require(actual_names == expected_names, "Skill folder set does not match the four variants")
+    require(actual_names == expected_names, "Skill folder set does not match the single public entry")
 
     for name in sorted(expected_names):
         base = root / "skills" / name
@@ -102,19 +104,29 @@ def check_package(root: Path) -> list[str]:
         try:
             suite = json.loads(scenario_file.read_text(encoding="utf-8"))
             require(suite.get("execution_status") == "not_run", "Scenario specification must not claim execution results")
+            if (root / "VERSION").is_file():
+                require(suite.get("suite_version") == (root / "VERSION").read_text().strip(), "Suite version mismatch")
             ids = []
             for case in suite["scenarios"]:
                 ids.append(case["id"])
                 require(set(case["variants"]).issubset(expected_names) and bool(case["variants"]), f"Bad variants: {case['id']}")
                 require(bool(case["messages"]) and bool(case["expected"]) and bool(case["forbidden"]), f"Incomplete scenario: {case['id']}")
-            require(len(ids) >= 24 and len(ids) == len(set(ids)), "Missing or duplicate behavior scenario IDs")
+            require(len(ids) >= 60 and len(ids) == len(set(ids)), "Missing or duplicate behavior scenario IDs")
         except (ValueError, KeyError, TypeError) as exc:
             errors.append(f"Invalid scenario registry: {exc}")
     else:
         errors.append("Missing behavior scenario specification")
 
-    for relative in ("README.md", "README.zh-CN.md", "docs/TESTING.md", "docs/SOURCES.md", "docs/RELEASE_CHECKLIST.md", ".gitignore"):
+    for relative in ("README.md", "README.zh-CN.md", "docs/TESTING.md", "docs/SOURCES.md", "docs/RELEASE_CHECKLIST.md", "docs/INSTALL.md", "LICENSE", "VERSION", "VALIDATION.md", ".gitignore"):
         require((root / relative).is_file(), f"Missing documentation: {relative}")
+    for doc in root.rglob("*.md"):
+        if ".git" in doc.parts or doc.is_symlink():
+            continue
+        for target in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
+            if "://" in target or target.startswith("#"):
+                continue
+            link = (doc.parent / target.split("#", 1)[0]).resolve()
+            require(root.resolve() in link.parents and link.is_file(), f"Invalid package link: {doc} -> {target}")
     for path in root.rglob("*"):
         if path.is_file():
             require(path.name not in {"availability.json", "auth.json", ".env"} and not path.name.endswith(".local.json"), f"Potential private config in release: {path.relative_to(root)}")
@@ -123,6 +135,18 @@ def check_package(root: Path) -> list[str]:
             compile((root / "tools" / filename).read_text(encoding="utf-8"), filename, "exec")
         except SyntaxError as exc:
             errors.append(f"Python syntax error: {exc}")
+    for filename in ("install.py", "skills/model-fit/scripts/discover.py"):
+        if (root / filename).is_file():
+            try:
+                compile((root / filename).read_text(encoding="utf-8"), filename, "exec")
+            except SyntaxError as exc:
+                errors.append(f"Python syntax error: {exc}")
+        else:
+            errors.append(f"Missing Python file: {filename}")
+    for path in root.rglob("*"):
+        if path.is_file() and ".git" not in path.parts and path.suffix in {".md", ".py", ".json", ".yaml", ".yml"}:
+            if path.name != "README.zh-CN.md":
+                require(not re.search(r"[\u3400-\u9fff]", path.read_text(encoding="utf-8")), f"Unexpected non-English copy: {path}")
     return errors
 
 
@@ -132,7 +156,7 @@ def main() -> int:
         print("PACKAGE CHECK FAILED\n" + "\n".join(f"- {error}" for error in errors))
         return 1
     cases = json.loads((ROOT / "tests/scenarios.json").read_text(encoding="utf-8"))["scenarios"]
-    print(f"PASS: four standalone skill folders, generated synchronization, metadata, references, example data, and {len(cases)} scenario definitions.")
+    print(f"PASS: one standalone skill, generated synchronization, metadata, references, example data, and {len(cases)} scenario definitions.")
     print("Behavior scenarios: NOT RUN. Host installation, model-switch continuation, and savings: NOT VERIFIED.")
     return 0
 

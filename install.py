@@ -3,7 +3,7 @@
 
 Python 3.9+ standard library. The default run is read-only; --apply opts into
 installation. Existing skill folders are backed up OUTSIDE the skill scan root.
-The user's private Model Fit calibration is never opened or overwritten.
+Matching old entries move intact into the backup directory. No profile edits.
 """
 from __future__ import annotations
 
@@ -20,7 +20,8 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 ROOT = Path(__file__).resolve().parent
-NAMES = (
+NAMES = ('model-fit',)
+LEGACY = (
     'model-fit-goldilocks',
     'model-fit-cheapskate',
     'model-fit-goldilocks-staged',
@@ -30,6 +31,9 @@ PAYLOAD = (
     'SKILL.md',
     'agents/openai.yaml',
     'references/availability.md',
+    'references/model-selection.md',
+    'references/recovery.md',
+    'scripts/discover.py',
     'assets/availability.example.json',
 )
 
@@ -99,13 +103,15 @@ def make_plan(source_root: Path, target: Path, names: Iterable[str]) -> list[Pla
         if component.is_symlink():
             raise InstallError(f'Symlinked install path; use manual installation: {component}')
     target = target.resolve()
+    if target == target.parent or target.name.casefold() == 'model-fit-backups':
+        raise InstallError('The backup area must be outside the installation target.')
     if target.exists() and not target.is_dir():
         raise InstallError(f'Target is not a directory: {target}')
     if below(target, source_root) or below(source_root, target):
         raise InstallError('The install target and the release source must not overlap.')
     selected = list(dict.fromkeys(names))
     if not selected or any(name not in NAMES for name in selected):
-        raise InstallError('Choose one or more of the four Model Fit skill names.')
+        raise InstallError('Choose model-fit.')
     plan = []
     for name in selected:
         source = source_root / 'skills' / name
@@ -134,6 +140,14 @@ def make_plan(source_root: Path, target: Path, names: Iterable[str]) -> list[Pla
                 for relative in PAYLOAD
             ) else 'update'
         plan.append(PlannedSkill(name, source, destination, action))
+    for name in LEGACY:
+        old = target / name
+        if not old.exists() and not old.is_symlink():
+            continue
+        check_tree(old)
+        if skill_name(old) != name:
+            raise InstallError(f'Unrecognized legacy directory, left untouched: {old}')
+        plan.append(PlannedSkill(name, old, old, 'archive'))
     return plan
 
 
@@ -164,6 +178,8 @@ concurrently. Existing extra files are kept; changed release files are replaced.
     try:
         # Build complete replacements before touching the active folders.
         for item in changed:
+            if item.action == 'archive':
+                continue
             staged = stage_root / item.name
             if item.action == 'update':
                 shutil.copytree(item.destination, staged)
@@ -174,13 +190,17 @@ concurrently. Existing extra files are kept; changed release files are replaced.
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(item.source / relative, dest)
         target.mkdir(parents=True, exist_ok=True)
-        if any(item.action == 'update' for item in changed):
+        if any(item.action in {'update', 'archive'} for item in changed):
             backup.mkdir(parents=True, exist_ok=False)
         for item in changed:
-            if item.action == 'update':
+            if item.action in {'update', 'archive'}:
                 os.replace(item.destination, backup / item.name)
                 moved_old.append(item)
         for item in changed:
+            if item.action == 'archive':
+                continue
+            if item.destination.exists() or item.destination.is_symlink():
+                raise InstallError('Destination changed during installation.')
             os.replace(stage_root / item.name, item.destination)
             installed.append(item)
     except Exception as exc:
@@ -215,12 +235,14 @@ concurrently. Existing extra files are kept; changed release files are replaced.
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--apply', action='store_true', help='Install/update; without this flag only preview')
+    parser.add_argument('--apply', action='store_true', help='Install or update and archive matching legacy entries. Preview by default')
     parser.add_argument('--target', type=Path, default=Path.home() / '.agents' / 'skills', help='Skill directory (default: ~/.agents/skills)')
-    parser.add_argument('--skill', action='append', choices=NAMES, help='Install only this skill; repeat to select several')
+    parser.add_argument('--skill', action='append', choices=NAMES, help='Select model-fit (also archives matching previous entry folders)')
     args = parser.parse_args()
     try:
         plan = make_plan(ROOT, args.target, args.skill or NAMES)
+        if any(item.action == 'archive' for item in plan):
+            print('ARCHIVE moves previous entries intact to model-fit-backups outside the skill directory.')
         for item in plan:
             print(f'{item.action.upper():6} {item.destination}')
         if not args.apply:

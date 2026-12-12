@@ -1,18 +1,23 @@
-# Validation scope
+# Validation
+
+**v0.3.0-preview** · 12 December 2026
 
 ## Offline checks
 
-The repository includes deterministic checks for generated-file consistency, skill metadata and local references, synthetic availability data, package integrity, and installer behavior. These checks do not execute model-selection conversations.
+The build and package checks passed on macOS with Python 3.9.6 and 3.12.16. All 52 offline tests passed on each version.
 
-The tools require Python 3.9+ and use the standard library. The CI workflow runs the checks on its configured operating-system and Python combinations. Consult the result for the relevant commit in [GitHub Actions](https://github.com/yuezjo/model-fit/actions); a workflow file is not itself a passing result.
+```sh
+python3 tools/build.py --check
+python3 tools/check.py
+python3 -m unittest discover -s tests -p 'test_*.py'
+```
 
-Reproduction commands and fixture guidance are in [Testing](docs/TESTING.md).
+The checks cover generated files, metadata, links, discovery responses, installation and recovery. The Codex skill validator accepted the entry. An upgrade from the four previous entries preserved all 16 original files in a separate backup.
 
-## Not yet verified
+## Desktop observations
 
-- Actual selection quality for real tasks and the user's available configurations.
-- Cross-model continuation and preservation of task context.
-- Recovery behavior in real client and tool interactions.
-- Real-use token, allowance, or cost savings.
+One Codex desktop session returned the active setting and the available model list. In one trial, the user switched models after the recommendation and the task continued after a separate start message. The recommendation wording was refined after that trial.
 
-The behavior scenarios in `tests/scenarios.json` remain marked `not_run`. Individual user feedback is not a controlled behavioral pass. Offline success does not change these limits.
+The 76 conversation scenarios are specifications. A full behavior run, consistent handoffs across clients, recommendation quality and usage savings remain unverified.
+
+[Testing guide](docs/TESTING.md) · [GitHub Actions](https://github.com/yuezjo/model-fit/actions)

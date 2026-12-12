@@ -12,7 +12,7 @@ No third-party packages are required. Installer tests use temporary directories,
 
 ## Maintained sources
 
-Edit the shared instructions under `sources/`, then regenerate the four standalone entries:
+Edit the shared instructions under `sources/`, then regenerate the single standalone entry:
 
 ```sh
 python3 tools/build.py
