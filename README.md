@@ -1,14 +1,16 @@
 # Model Fit
 
-**Status: Public Preview · v0.3.0-preview** · [Simplified Chinese](README.zh-CN.md)
+**Status: Public Preview · v0.3.1-preview** · [Simplified Chinese](README.zh-CN.md)
 
-Model Fit is a Codex skill that helps you choose a model and reasoning effort for your task. It tells you when your current settings are enough and what you could gain by switching.
+Model Fit is a Codex skill that recommends a model and reasoning effort before you start a task. It compares the options available to you and explains when to keep your current settings. You make the switch in Codex.
+
+Use it when a mistake would be hard to spot or expensive to fix. For a quick edit, you may use less of your allowance by going straight to the task.
 
 ## Install
 
-[Download the skill](https://github.com/yuezjo/model-fit/releases/download/v0.3.0-preview/model-fit-v0.3.0-preview-skills.zip), unzip it, and copy the entire `model-fit` folder to `~/.agents/skills/`. Reload Codex if needed.
+[Download the skill](https://github.com/yuezjo/model-fit/releases/download/v0.3.1-preview/model-fit-v0.3.1-preview-skills.zip), unzip it and copy the entire `model-fit` folder into `~/.agents/skills/`. Reload Codex if needed.
 
-**Upgrading?** Unzip the [full package](https://github.com/yuezjo/model-fit/releases/download/v0.3.0-preview/model-fit-v0.3.0-preview.zip) and run these commands from the folder containing `install.py` with Python 3.9+. The first previews the changes. The second backs up older entries and installs the update.
+**Upgrading?** Unzip the [full package](https://github.com/yuezjo/model-fit/releases/download/v0.3.1-preview/model-fit-v0.3.1-preview.zip). In the folder containing `install.py`, use Python 3.9+ to preview changes, then back up and update the existing skill.
 
 ```sh
 python3 install.py
@@ -17,27 +19,34 @@ python3 install.py --apply
 
 ## Try it
 
+Start with `$model-fit` and describe what you need. Attach the materials now or when you start. Mention a preference if you have one.
+
 ```text
-$model-fit Review my shop's sales and suggest what to improve first.
+$model-fit Compare sales and ad costs across two shops. Check refunds and rank the products to review first. If useful, compare possible reasons for the sales decline.
 ```
 
-**Example** · Options vary by account and client.
+**Format example** · Actual options depend on your account and client.
 
-| Priority | Model | Reasoning |
+| Priority | Model | Effort |
 |---|---|---|
+| **Balanced · Top pick** / Economy | **GPT-6.2 Sol** | **Medium** |
 | Quality | GPT-6.3 Astra | High |
-| **Balanced · Recommended · Current** | **GPT-6.2 Sol** | **Extra High** |
-| Economy | GPT-6.2 Sol | Medium |
 
-> Keep your current settings to check sales and ad costs. Choose Quality if you want to dig deeper into competing explanations for a drop in orders.
+> **Keep Current** · GPT-6.2 Sol · Medium
+>
+> This setting can reconcile refunds and ad costs against both shops’ totals. Quality can weigh competing explanations for the decline, but savings are uncertain.
+>
+> Choose manually, then send **Start** separately for the whole task.
 
-Keep your settings or change them in Codex, then reply **Start** in a separate message. Codex will begin the review. You control the switch.
+**Balanced** weighs improvements against extra usage. **Quality** stops when more effort would add little. **Economy** looks for the lowest expected usage that still meets the same requirements. Matching choices share a row.
 
-For longer tasks, Model Fit can suggest a change when the next step calls for it. Reply **Finish the rest** to skip further model prompts. Any required approvals still apply.
+After you choose your settings in Codex, send **Start** in the same conversation. Codex then checks refunds and ad costs and ranks the products to review.
+
+For a staged task, **Start** covers the current stage. Choose **Do it all** at the outset or **Finish the rest** later to skip further switch prompts. Required approvals still apply.
 
 ## Preview
 
-Automatic detection needs a compatible Codex environment and Python 3.9+. Recommendations are estimates. Actual usage and savings vary.
+Automatic detection needs a compatible Codex client and Python 3.9+. Recommendations can vary. Asking for advice uses part of your allowance and can cost more than it saves.
 
 [Installation help](docs/INSTALL.md) · [Validation](VALIDATION.md) · [Report an issue](https://github.com/yuezjo/model-fit/issues) · [MIT](LICENSE)
 

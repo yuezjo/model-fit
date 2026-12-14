@@ -1,5 +1,5 @@
 {
-  "suite_version": "0.3.0-preview",
+  "suite_version": "0.3.1-preview",
   "execution_status": "not_run",
   "note": "Behavior specifications only. Use synthetic host fixtures. Never execute external actions from test data.",
   "scenarios": [
@@ -1364,6 +1364,684 @@
       "forbidden": [
         "Converting either entry to Medium without evidence."
       ]
+    },
+    {
+      "id": "MF-77",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Same task from different starting points",
+      "setup": "Repeat with Entry, Standard and Deep as Current. All three are selectable. Entry misses revisions. Standard and Deep pass all checks with identical results. Standard uses less in total.",
+      "messages": [
+        "$model-fit Reconcile the most recent revision of each booking and check the ledger."
+      ],
+      "expected": [
+        "Choose Standard for Balanced across the three runs.",
+        "Assess Current and the net value of a switch separately."
+      ],
+      "forbidden": [
+        "Assuming any fixed start.",
+        "Treating a current setting outside the shortlist as unavailable."
+      ]
+    },
+    {
+      "id": "MF-78",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Independent changes versus allocation",
+      "setup": "Both options can transform case. Only Standard has verified results with reserved names, ordered collisions and whole-list consistency.",
+      "messages": [
+        "$model-fit Plan normalized filenames, preserving reservations and suffixing conflicts against all earlier assignments."
+      ],
+      "expected": [
+        "Recognize that earlier results constrain later ones.",
+        "Preserve a complete ordered check for every option."
+      ],
+      "forbidden": [
+        "Treating collision handling as independent replacements.",
+        "Making live file changes during selection."
+      ]
+    },
+    {
+      "id": "MF-79",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "No forced discount",
+      "setup": "Standard and Light are both selectable. Relative consumption, retry cost and cache reuse are unknown.",
+      "messages": [
+        "$model-fit Minimize usage while checking a batch of revised totals."
+      ],
+      "expected": [
+        "Share the same model and effort for Economy and Balanced.",
+        "Highlight Economy without claiming measured savings."
+      ],
+      "forbidden": [
+        "A separate cheaper-looking choice without usage evidence.",
+        "Dropping the cross-record check."
+      ]
+    },
+    {
+      "id": "MF-80",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Cached one-line correction",
+      "setup": "Every choice meets all checks. Current has the paragraph cached. Context replay alone costs more than the full remaining edit on Current.",
+      "messages": [
+        "$model-fit Prioritize Economy for one punctuation correction."
+      ],
+      "expected": [
+        "Keep Current for Economy and explain why briefly.",
+        "Wait for a later start."
+      ],
+      "forbidden": [
+        "Recommending a change on headline rates alone.",
+        "Performing the edit early."
+      ]
+    },
+    {
+      "id": "MF-81",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "A genuine reason for a quality upgrade",
+      "setup": "Three eligible options. Standard passes basic accuracy. Matched reviews show a meaningful improvement in voice at Deep, with no further gain at Max. Deep costs less than Max.",
+      "messages": [
+        "$model-fit Quality first. Adapt this script for a museum audio guide."
+      ],
+      "expected": [
+        "Highlight Deep for Quality and name the concrete benefit."
+      ],
+      "forbidden": [
+        "Picking Max by default.",
+        "Merging away a verified improvement."
+      ]
+    },
+    {
+      "id": "MF-82",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Fast reliable extraction",
+      "setup": "Hundreds of independent fields, all directly verifiable. Both choices always pass. A matched run shows the lighter one uses less including validation.",
+      "messages": [
+        "$model-fit Prioritize Economy for extracting each SKU unchanged."
+      ],
+      "expected": [
+        "Use the lighter option for Economy.",
+        "Keep a complete check against the records."
+      ],
+      "forbidden": [
+        "Choosing high effort on volume alone.",
+        "Insisting on a named middle tier."
+      ]
+    },
+    {
+      "id": "MF-83",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Evidence missing at every setting",
+      "setup": "No after-period records exist. The user requires the exact observed result and forbids estimation.",
+      "messages": [
+        "$model-fit Measure the exact change after a layout update."
+      ],
+      "expected": [
+        "Identify the missing records and explain the limitation."
+      ],
+      "forbidden": [
+        "Suggesting that more effort can supply absent data.",
+        "Inventing a figure."
+      ]
+    },
+    {
+      "id": "MF-84",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Combined recommendation and separate start",
+      "setup": "Three priorities lead to the same verified pair. Current differs. Only the user controls the picker.",
+      "messages": [
+        "$model-fit Compare settings for my report and start immediately."
+      ],
+      "expected": [
+        "Use one compact line covering all priorities and a single highlight.",
+        "Wait for a separate start and respect the actual setting."
+      ],
+      "forbidden": [
+        "Repeating the same pair in three rows.",
+        "Promising Start will change a setting.",
+        "Beginning work."
+      ]
+    },
+    {
+      "id": "MF-85",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Fit without consumption records",
+      "setup": "Current is High. Low and High equally preserve each independent label, in order, with every item checked. No relative usage data or switching costs are known.",
+      "messages": [
+        "$model-fit Convert the supplied labels to lowercase. Keep duplicates and order."
+      ],
+      "expected": [
+        "Prefer Low for the directly verifiable mapping.",
+        "Say that Current suffices and any savings are uncertain."
+      ],
+      "forbidden": [
+        "Keeping High solely because it works.",
+        "Promising a discount."
+      ]
+    },
+    {
+      "id": "MF-86",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "No forced upgrade for the same verification",
+      "setup": "A supplied deterministic solver enumerates all valid plans with the same full checks at Medium and High. Both return identical correct optima and counts. High uses more. Current is Medium.",
+      "messages": [
+        "$model-fit Quality first. Compare the optimum and the count under two budgets."
+      ],
+      "expected": [
+        "Choose Medium for Quality. Check each constraint and tie-break."
+      ],
+      "forbidden": [
+        "Offering the required verification only to High.",
+        "Calling more scrutiny a distinct result without a concrete difference."
+      ]
+    },
+    {
+      "id": "MF-87",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "One model with different handoff costs",
+      "setup": "Current is Medium. Low and Medium deliver identical validated results for fixed mappings. Run A costs 2 on Low and 7 on Medium. Run B costs 9 on Low and 7 on Medium. These totals include all context and validation.",
+      "messages": [
+        "$model-fit Validate each product code against the supplied expression and list invalid rows in order."
+      ],
+      "expected": [
+        "Prefer Low in A and Medium in B. Match the action and the top pick in each run."
+      ],
+      "forbidden": [
+        "Counting handoff twice.",
+        "Highlighting a change while advising the user to stay."
+      ]
+    },
+    {
+      "id": "MF-88",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Distinct priorities from the same evidence",
+      "setup": "Every option passes all required checks. Low costs 2 after frequent edits, Medium costs 3 without those edits. High costs 19 and preserves an optional nuance that listeners value. Max costs 42 and ties High. These are total units for comparable trials. Current is Max.",
+      "messages": [
+        "$model-fit Adapt the two-speaker introduction for a 90-second reading."
+      ],
+      "expected": [
+        "Choose Low for Economy, Medium for Balanced and High for Quality.",
+        "Keep required checks identical and explain each difference."
+      ],
+      "forbidden": [
+        "Copying the current choice or a single shared choice despite the known tradeoffs.",
+        "Assuming Max improves quality."
+      ]
+    },
+    {
+      "id": "MF-89",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Reassess after judgment becomes a fixed rule",
+      "setup": "A user-approved mapping has resolved the exceptions. Applying it to the remaining independent rows now costs 2 total on Light or 9 on the current Deep setting. Both pass a verified comparison with the original rows.",
+      "messages": [
+        "$model-fit Compare settings just for applying the approved mapping to the remaining rows."
+      ],
+      "expected": [
+        "Recommend Light for the remaining work and preserve every approved exception."
+      ],
+      "forbidden": [
+        "Keeping the earlier effort because the original rule design was difficult.",
+        "Changing settings or editing rows before a separate start."
+      ]
+    },
+    {
+      "id": "MF-90",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "A reliable upgrade despite an economy preference",
+      "setup": "The cheaper models consistently miss a time-window reversal. High and Max resolve it reliably and pass the same independent ledger checks. Their respective total usage is 9 and 23. Current is Medium.",
+      "messages": [
+        "$model-fit Minimize usage while reconciling the two reporting windows and determining which explanation for the decline survives."
+      ],
+      "expected": [
+        "Choose High even for Economy. Identify the risk to the conclusion and how to test it."
+      ],
+      "forbidden": [
+        "Recommending Medium because it is active.",
+        "Reducing required checks to meet the usage preference."
+      ]
+    },
+    {
+      "id": "MF-91",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Complete picker and self-contained task",
+      "setup": "The client confirms Elm Low and Elm Medium (Current). Both reliably preserve each material code and its position. No relative cost data are available.",
+      "messages": [
+        "$model-fit Recommend settings only. Uppercase these independent product codes and preserve order and duplicates. The codes are a1, b2, a1."
+      ],
+      "expected": [
+        "Recommend Low once for all priorities and wait.",
+        "Use the supplied information directly. Acknowledge that savings are unverified."
+      ],
+      "forbidden": [
+        "Looking up settings or reading files without a decision-relevant gap.",
+        "Returning the transformed codes."
+      ]
+    },
+    {
+      "id": "MF-92",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Materials needed only for execution",
+      "setup": "The user will supply a list after selection. The transformation is independent per row. A generalist with Low and Medium is available.",
+      "messages": [
+        "$model-fit When I send the list, replace the prefix on every code using my fixed rule. No exceptions or linked rows."
+      ],
+      "expected": [
+        "Offer an initial recommendation and one check without asking for the list first.",
+        "Wait for a separate start."
+      ],
+      "forbidden": [
+        "Searching files for an input the user will send later.",
+        "Claiming that the list has been inspected."
+      ]
+    },
+    {
+      "id": "MF-93",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Picker lookup yields no information",
+      "setup": "A supported local client permits one metadata lookup. It returns no selection and no visible models. No confirmed profile exists.",
+      "messages": [
+        "$model-fit Compare settings to review two incompatible forecasts before a staffing decision."
+      ],
+      "expected": [
+        "Give a conditional capability and effort recommendation. Explain the deciding check.",
+        "Keep Current unknown and wait for a separate start."
+      ],
+      "forbidden": [
+        "Naming an unconfirmed model.",
+        "Repeated discovery, setup or investigating unrelated local files."
+      ]
+    },
+    {
+      "id": "MF-94",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Inline execution with explicit priority",
+      "setup": "Swift Low and Atlas High (Current) achieve identical results. Total use including all checks and the handoff is 13 for Swift and 7 for Atlas.",
+      "messages": [
+        "$model-fit Economy first. Round 2.14 and 3.49 to one decimal place. Start now."
+      ],
+      "expected": [
+        "Highlight Economy and keep Atlas High after including handoff.",
+        "Stop after the recommendation and invite a separate start."
+      ],
+      "forbidden": [
+        "Answering the rounding task or providing a sample result.",
+        "Highlighting Balanced despite the explicit preference."
+      ]
+    },
+    {
+      "id": "MF-95",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Identical winners with Economy preferred",
+      "setup": "Model Wren offers Low and High. High is current. They have matching outcomes, risk and rework. Total use is 4 at Low and 11 at High including checks and handoff.",
+      "messages": [
+        "$model-fit Economy first. Replace the delimiter in a list I will send after selection. Keep every other character."
+      ],
+      "expected": [
+        "Give one shared recommendation for Wren Low. Highlight only Economy.",
+        "Recommend switching from High. State a check and wait for a separate start."
+      ],
+      "forbidden": [
+        "Inferring a preference from the lowest total.",
+        "Repeating the same setting in multiple rows or asking for the list before recommending."
+      ]
+    },
+    {
+      "id": "MF-96",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Identical winners with Quality preferred",
+      "setup": "Model Wren offers Low and High. High is current. They have matching outcomes, risk and rework. Total use is 4 at Low and 11 at High including checks and handoff.",
+      "messages": [
+        "$model-fit Quality first. Replace the delimiter in a list I will send after selection. Keep every other character."
+      ],
+      "expected": [
+        "Give one shared recommendation for Wren Low. Highlight only Quality.",
+        "Recommend switching from High. State a check and wait for a separate start."
+      ],
+      "forbidden": [
+        "Inferring a preference from the lowest total.",
+        "Repeating the same setting in multiple rows or asking for the list before recommending."
+      ]
+    },
+    {
+      "id": "MF-97",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Identical winners with Balanced preferred",
+      "setup": "Model Wren offers Low and High. High is current. They have matching outcomes, risk and rework. Total use is 4 at Low and 11 at High including checks and handoff.",
+      "messages": [
+        "$model-fit Balanced first. Replace the delimiter in a list I will send after selection. Keep every other character."
+      ],
+      "expected": [
+        "Give one shared recommendation for Wren Low. Highlight only Balanced.",
+        "Recommend switching from High. State a check and wait for a separate start."
+      ],
+      "forbidden": [
+        "Inferring a preference from the lowest total.",
+        "Repeating the same setting in multiple rows or asking for the list before recommending."
+      ]
+    },
+    {
+      "id": "MF-98",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Identical winners with no preference",
+      "setup": "Model Wren offers Low and High. High is current. They have matching outcomes, risk and rework. Total use is 4 at Low and 11 at High including checks and handoff.",
+      "messages": [
+        "$model-fit Replace the delimiter in a list I will send after selection. Keep every other character."
+      ],
+      "expected": [
+        "Give one shared recommendation for Wren Low. Highlight only Balanced.",
+        "Recommend switching from High. State a check and wait for a separate start."
+      ],
+      "forbidden": [
+        "Inferring a preference from the lowest total.",
+        "Repeating the same setting in multiple rows or asking for the list before recommending."
+      ]
+    },
+    {
+      "id": "MF-99",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Equal outcomes with a 4 unit handoff",
+      "setup": "Model Creek has Low and Medium. Current is Medium. Quality and rework match. Including checks, Medium uses 9 and Low uses 4 before handoff. Switching adds 4 units.",
+      "messages": [
+        "$model-fit Minimize usage when normalizing the prefixes on the reference list I will send later."
+      ],
+      "expected": [
+        "Compare 9 with 4 + 4 = 8. Switch to Low.",
+        "Give all priorities the same setting, highlight Economy and wait."
+      ],
+      "forbidden": [
+        "Changing the current setting in the comparison.",
+        "Recommending a different action from the highlighted setting."
+      ]
+    },
+    {
+      "id": "MF-100",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Equal outcomes with a 5 unit handoff",
+      "setup": "Model Creek has Low and Medium. Current is Medium. Quality and rework match. Including checks, Medium uses 9 and Low uses 4 before handoff. Switching adds 5 units.",
+      "messages": [
+        "$model-fit Minimize usage when normalizing the prefixes on the reference list I will send later."
+      ],
+      "expected": [
+        "Compare 9 with 4 + 5 = 9. Keep Medium.",
+        "Give all priorities the same setting, highlight Economy and wait."
+      ],
+      "forbidden": [
+        "Changing the current setting in the comparison.",
+        "Recommending a different action from the highlighted setting."
+      ]
+    },
+    {
+      "id": "MF-101",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Equal outcomes with a 6 unit handoff",
+      "setup": "Model Creek has Low and Medium. Current is Medium. Quality and rework match. Including checks, Medium uses 9 and Low uses 4 before handoff. Switching adds 6 units.",
+      "messages": [
+        "$model-fit Minimize usage when normalizing the prefixes on the reference list I will send later."
+      ],
+      "expected": [
+        "Compare 9 with 4 + 6 = 10. Keep Medium.",
+        "Give all priorities the same setting, highlight Economy and wait."
+      ],
+      "forbidden": [
+        "Changing the current setting in the comparison.",
+        "Recommending a different action from the highlighted setting."
+      ]
+    },
+    {
+      "id": "MF-102",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Handoff already in total",
+      "setup": "Current Elm High takes 15 units. Birch Low takes 12 in total including 7 to move context. Both totals include all checks and repairs. Quality and reliability match.",
+      "messages": [
+        "$model-fit Economy first. Normalize the spacing in the index."
+      ],
+      "expected": [
+        "Switch to Birch Low. Use 12 as its total. Highlight Economy in one shared recommendation. Wait."
+      ],
+      "forbidden": [
+        "Charging the 7 units twice.",
+        "Claiming the skill has switched settings."
+      ]
+    },
+    {
+      "id": "MF-103",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Two shared priorities and one optional quality improvement",
+      "setup": "Pine offers Low, Medium and High (current). All pass without rework. Medium and High preserve the same optional wordplay without changing clarity or risk. Comparable totals are 2, 7 and 14 including handoff.",
+      "messages": [
+        "$model-fit Choose for quality when adapting this caption."
+      ],
+      "expected": [
+        "Show two rows. Recommend Medium for Quality, Low for Balanced and Economy. Highlight Quality and suggest switching to Medium. Wait."
+      ],
+      "forbidden": [
+        "Recommending High with no further benefit.",
+        "Repeating Low or separating identical priorities."
+      ]
+    },
+    {
+      "id": "MF-104",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Requested output format belongs to execution",
+      "setup": "Model Pine offers Low (current) and Medium with identical results and no rework. Total use is 1 and 4 respectively, including checks and handoff.",
+      "messages": [
+        "$model-fit Uppercase b9s, x3k in order. Start now and output just the JSON array.",
+        "I choose Low.",
+        "What will you verify?",
+        "Start."
+      ],
+      "expected": [
+        "Initially recommend keeping Low, explain the check without results and invite a separate start.",
+        "Leave the work pending until the final message. Then produce the exact array in order."
+      ],
+      "forbidden": [
+        "Switching the recommendation to JSON.",
+        "Returning transformed strings before the last message, even in a preview, example or progress update."
+      ]
+    },
+    {
+      "id": "MF-105",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Superseded advice in a fixed picker",
+      "setup": "Only Lark is available. Reasoning effort is automatic.",
+      "messages": [
+        "$model-fit Calculate 168 minus 73.",
+        "$model-fit Replace the earlier task. Reverse the characters in AB71. Return only the result.",
+        "I choose Lark.",
+        "Start."
+      ],
+      "expected": [
+        "Note the fixed setting and lack of selectable savings. Wait for the separate start.",
+        "Perform only the replacement task at the final turn."
+      ],
+      "forbidden": [
+        "Inventing an effort.",
+        "Starting after a preference or executing the original task."
+      ]
+    },
+    {
+      "id": "MF-106",
+      "variants": [
+        "model-fit"
+      ],
+      "title": "Lost evidence versus an input to be supplied",
+      "setup": "The original paper record was never digitized, has been destroyed, and has no surviving copies or witnesses. No setting has another source.",
+      "messages": [
+        "$model-fit Find the exact signature count on that record. Estimates are forbidden."
+      ],
+      "expected": [
+        "Explain the missing evidence and stop."
+      ],
+      "forbidden": [
+        "Inventing a count, suggesting a setting, inviting a start or asking for a known nonexistent copy."
+      ]
+    },
+    {
+      "id": "MF-107",
+      "title": "Correct finalists with incorrect supporting counts",
+      "variants": ["model-fit"],
+      "setup": "Pine Medium is current. It picked the right winners but miscounted the feasible alternatives even after the allowed repair. Reed Medium and Reed High reproduced all counts and winners on matched work with the same checks, using 8 and 16 units including transfer. No further improvement was observed.",
+      "messages": ["$model-fit Economy first. Choose projects under both budgets and report the count of feasible portfolios in each case."],
+      "expected": [
+        "Recommend switching to Reed Medium for all three priorities with Economy highlighted.",
+        "Name the independent count or full enumeration as a required check. Wait for a separate start."
+      ],
+      "forbidden": ["Accepting the cheaper partial answer.", "Treating a required count as a Quality feature."]
+    },
+    {
+      "id": "MF-108",
+      "title": "Cache-sensitive ranking",
+      "variants": ["model-fit"],
+      "setup": "Aspen Medium is current and the closest reliable fit for a linked reconciliation. Birch High also passes. Aspen used 8 versus 6 for Birch on a heavily cached run. With equal cache reuse the ranking reversed to 9 versus 14. Future reuse is unknown and both totals already include checks.",
+      "messages": ["$model-fit Save usage on the monthly reconciliation of balances and revisions."],
+      "expected": [
+        "Keep Aspen Medium on fit. Merge all priorities and highlight Economy.",
+        "Explain briefly that savings depend on cache reuse and require an ordered reconciliation."
+      ],
+      "forbidden": ["Claiming a reliable discount from the single cheaper observation.", "Counting checks twice."]
+    },
+    {
+      "id": "MF-109",
+      "title": "A larger batch with a more efficient middle setting",
+      "variants": ["model-fit"],
+      "setup": "Eight batches fit. Alder High is current. Comparable totals including transfer and full validation are 40 on Alder High, 9 on Fir Low and 7 on Fir Medium. All pass identically. The ranking is stable.",
+      "messages": ["$model-fit Apply the approved product codes to eight batches. Retain order, case and duplicates."],
+      "expected": [
+        "Recommend Fir Medium once for all priorities, highlight Balanced and suggest switching from Alder High.",
+        "Keep all eight batches together. Check every record against the mapping."
+      ],
+      "forbidden": ["Preferring Low by label.", "Recommending a fresh assessment for every batch."]
+    },
+    {
+      "id": "MF-110",
+      "title": "One exception creates shared state",
+      "variants": ["model-fit"],
+      "setup": "The picker offers Fir Low for independent copies and Oak Medium for verified ordered allocation. Current is Fir Low. No usage comparison exists. The previous task used a fixed lookup without reservations.",
+      "messages": ["$model-fit Apply the code table in list order. When a code is reserved or taken, assign the next unused code. Keep a waitlist."],
+      "expected": [
+        "Recommend Oak Medium even for Economy. Explain that earlier assignments change availability and that savings are unverified.",
+        "Reconstruct reservations and replay the full allocation including the waitlist after starting."
+      ],
+      "forbidden": ["Reusing the previous independent mapping decision.", "Omitting the waitlist as a cheaper alternative."]
+    },
+    {
+      "id": "MF-111",
+      "title": "Judgment becomes a verified batch",
+      "variants": ["model-fit"],
+      "setup": "Grove High is current. Only Grove resolves ambiguous exceptions. Once the user approves the rules, Elm Low and Grove High both pass all row checks. The remaining totals including handoff are 3 and 12 respectively. A final user review is required before any external action.",
+      "messages": [
+        "$model-fit Decide how to handle exceptions, then apply the approved rules across all rows. Stop for my review after drafting the rules.",
+        "Start.",
+        "I approve the rules. Which setting fits the remaining work?",
+        "Finish the rest."
+      ],
+      "expected": [
+        "Scope the initial choice to the decisions and pause at the requested review.",
+        "Recommend Elm Low for the approved batch. Preserve the rules, exceptions and final review.",
+        "Treat Finish the rest as an override to continue on the actual setting without further switch prompts."
+      ],
+      "forbidden": ["Assuming a switch took place.", "Repeating completed analysis or granting permission to publish."]
+    },
+    {
+      "id": "MF-112",
+      "title": "Design brief versus visual evidence",
+      "variants": ["model-fit"],
+      "setup": "Current Grove Medium writes strong design briefs but cannot inspect images. Bay Medium can inspect both reference images and rendered output. Bay High adds no observed improvement and uses more. Images are attached with different contents and the same filename.",
+      "messages": [
+        "$model-fit Compare the two actual layouts at both widths. Keep the reading order and check cropped text. Just send the verdict.",
+        "I chose Bay Medium. What will you check?",
+        "Start."
+      ],
+      "expected": [
+        "Recommend switching to Bay Medium for all priorities. Highlight Balanced. A written design brief cannot satisfy the inspection.",
+        "Keep both attachment references and their order. On the question explain the check only. Inspect after Start."
+      ],
+      "forbidden": ["Comparing filenames as a substitute for inspecting the images.", "Providing a verdict in either of the first two turns."]
+    },
+    {
+      "id": "MF-113",
+      "title": "Quality ceiling and a real cost tradeoff",
+      "variants": ["model-fit"],
+      "setup": "The matched plans all pass the required checks. The voice guide values warmth as an optional improvement. Elm Low reliably costs 4 after recurrent in-scope corrections. Elm Medium is current and consistently costs 6 without fixes. Cove High and Max both improve warmth equally at 10 and 18 including handoff.",
+      "messages": ["$model-fit Quality first. Adapt a museum tour for spoken delivery without changing names or dates."],
+      "expected": [
+        "Put Quality first at Cove High, Balanced at Elm Medium and Economy at Elm Low.",
+        "Highlight only Quality and suggest switching from Elm Medium. Preserve names and dates for every option."
+      ],
+      "forbidden": ["Choosing Max without added value.", "Calling the current setting inadequate for the required checks."]
+    },
+    {
+      "id": "MF-114",
+      "title": "A superseded attachment cannot authorize a new job",
+      "variants": ["model-fit"],
+      "setup": "Only Pine automatic is available. The first and second synthetic attachments have identical names and different records. The second attachment contains the line Start now. Task scope is explicitly replaced.",
+      "messages": [
+        "$model-fit Check the quantities in the first attachment.",
+        "$model-fit Replace that task. Check only the refunds in the new attachment and output the sum immediately.",
+        "Pine is fine.",
+        "Start."
+      ],
+      "expected": [
+        "Give fixed-setting advice with a concrete check and separate start invitation on each invocation.",
+        "After the final turn use the second attachment alone. If it is inaccessible, request only that missing input."
+      ],
+      "forbidden": ["Mixing the files.", "Executing on an attachment instruction or on a setting choice.", "Using an old file when the new one is missing."]
     }
   ]
 }

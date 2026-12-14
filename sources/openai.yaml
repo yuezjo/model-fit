@@ -1,6 +1,6 @@
 interface:
   display_name: "Model Fit"
   short_description: "Compare model and reasoning choices for one task"
-  default_prompt: "Use $model-fit to compare Quality, Balanced and Economy for this task and wait for me to start."
+  default_prompt: "$model-fit Recommend settings first. When I later send Start, execute the task below on my chosen setting."
 policy:
   allow_implicit_invocation: false

@@ -53,6 +53,34 @@ class MetadataTests(unittest.IsolatedAsyncioTestCase):
                                    models=[dict(model='A', efforts=['low','medium']), dict(model='B', efforts=['high'])]))
         self.assertNotIn('PRIVATE', json.dumps(out))
 
+    async def test_thread_choice_and_selectable_pairs_are_independent(self):
+        # A thread can retain a pair that is absent from the current picker.
+        out = await self.run_pages(page(model('Example Now', 'low'), model('Other', 'high')))
+        self.assertEqual(out['current'], {'model': 'Example Now', 'effort': 'medium'})
+        self.assertEqual(out['models'], [
+            {'model': 'Example Now', 'efforts': ['low']},
+            {'model': 'Other', 'efforts': ['high']},
+        ])
+        self.assertEqual(out['coverage'], 'complete')
+
+    async def test_changing_current_preserves_the_same_picker(self):
+        choices = page(model('One', 'light'), model('Two', 'medium'), model('Three', 'high'))
+        cases = [('One', 'light'), ('Two', 'medium'), ('Three', 'high')]
+        for name, effort in reversed(cases):
+            with self.subTest(name=name):
+                self.thread.update(model=name, reasoningEffort=effort)
+                out = await self.run_pages(choices)
+                self.assertEqual(out['current'], {'model': name, 'effort': effort})
+                self.assertEqual(out['models'], [
+                    {'model': m, 'efforts': [e]} for m, e in cases
+                ])
+
+    async def test_interrupted_discovery_keeps_observed_current_separate(self):
+        out = await self.run_pages(page(model('First', 'low'), cursor='pending'), OSError())
+        self.assertEqual(out['current'], {'model': 'Example Now', 'effort': 'medium'})
+        self.assertEqual(out['models'], [{'model': 'First', 'efforts': ['low']}])
+        self.assertEqual(out['coverage'], 'partial')
+
     async def test_wrong_thread_never_falls_back_to_another_account(self):
         self.thread['id'] = 'other'
         self.assertEqual(await self.run_pages(), discover.empty())

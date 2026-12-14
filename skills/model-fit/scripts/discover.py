@@ -24,15 +24,92 @@ def empty():
     return {"current": None, "coverage": "unknown", "models": []}
 
 
+def same_context(record, thread):
+    """Compare optional scope markers locally. Do not return or request account IDs."""
+    for key in ("accountId", "modelProvider"):
+        if key not in record:
+            continue
+        marker = record[key]
+        if not isinstance(marker, str) or not marker.strip() or marker != thread.get(key):
+            return False
+    return True
+
+
+def selectable(record):
+    """An explicit denial takes precedence over another occurrence of the same pair."""
+    return (all(record.get(key, False) is False for key in ("hidden", "blocked", "disabled", "stale"))
+            and all(record.get(key, True) is True for key in ("enabled", "available")))
+
+
+class Catalog:
+    """Accumulate visible pairs, retaining denials across pages in either order."""
+
+    def __init__(self, thread):
+        self.thread = thread
+        self.efforts = {}
+        self.excluded = set()
+        self.denied = set()
+        self.incomplete = False
+
+    def matches(self, record):
+        if isinstance(record, dict) and same_context(record, self.thread):
+            return True
+        self.incomplete = True
+        return False
+
+    def add(self, item):
+        if not self.matches(item):
+            return
+        name = label(item.get("model", item.get("id")))
+        if not name:
+            self.incomplete = True
+            return
+        if not selectable(item):
+            if name in self.efforts or item.get("hidden") is not True:
+                self.incomplete = True
+            self.excluded.add(name)
+            return
+        if name in self.excluded:
+            self.incomplete = True
+            return
+        known = self.efforts.setdefault(name, {})
+        options = item.get("supportedReasoningEfforts")
+        if not isinstance(options, list) or not options:
+            self.incomplete = True
+            return
+        for option in options:
+            if not self.matches(option):
+                continue
+            value = label(option.get("reasoningEffort"))
+            if not value:
+                self.incomplete = True
+            elif not selectable(option):
+                self.denied.add((name, value))
+                self.incomplete = True
+            else:
+                known[value] = None
+
+    def visible(self):
+        result = []
+        for name, values in self.efforts.items():
+            if name in self.excluded:
+                continue
+            allowed = [value for value in values if (name, value) not in self.denied]
+            if allowed or not any(model == name for model, _ in self.denied):
+                result.append({"model": name, "efforts": allowed})
+        return result
+
+
 async def inspect(call, thread_id):
     """Never use another thread, stored defaults or the wrong provider as evidence."""
     out = empty()
+    catalog = None
     try:
         await call("initialize", {"clientInfo": {"name": "model_fit", "title": "Model Fit", "version": "1"}})
         await call("initialized", {})
         result = await call("thread/read", {"threadId": thread_id, "includeTurns": False})
-        thread = result.get("thread")
-        if not isinstance(thread, dict) or thread.get("id") != thread_id:
+        thread = result.get("thread") if isinstance(result, dict) else None
+        if not isinstance(thread, dict) or thread.get("id") != thread_id or thread.get("stale", False) is not False:
             return out
         current = label(thread.get("model"))
         if current:
@@ -42,49 +119,32 @@ async def inspect(call, thread_id):
             return out
         params = {"modelProvider": provider, "includeHidden": False, "limit": 50}
         seen = set()
-        models = {}
-        incomplete = False
+        catalog = Catalog(thread)
         for _ in range(PAGE_LIMIT):
             page = await call("model/list", dict(params))
+            if not catalog.matches(page) or not selectable(page):
+                break
             data = page.get("data")
             if not isinstance(data, list):
                 break
             out["coverage"] = "partial"
+            if page.get("partial", False) is not False or page.get("complete", True) is not True:
+                catalog.incomplete = True
             for item in data:
-                if not isinstance(item, dict):
-                    incomplete = True
-                    continue
-                if item.get("hidden", False) is not False:
-                    continue
-                name = label(item.get("model")) or label(item.get("id"))
-                if not name:
-                    incomplete = True
-                    continue
-                if name not in models:
-                    row = {"model": name, "efforts": []}
-                    models[name] = row
-                    out["models"].append(row)
-                efforts = item.get("supportedReasoningEfforts")
-                if not isinstance(efforts, list) or not efforts:
-                    incomplete = True
-                    continue
-                for opt in efforts:
-                    value = label(opt.get("reasoningEffort")) if isinstance(opt, dict) else None
-                    if not value:
-                        incomplete = True
-                    elif value not in models[name]["efforts"]:
-                        models[name]["efforts"].append(value)
+                catalog.add(item)
             cursor = page.get("nextCursor")
             if cursor is None:
-                if "nextCursor" in page and not incomplete:
+                if "nextCursor" in page and not catalog.incomplete:
                     out["coverage"] = "complete"
                 break
-            if not isinstance(cursor, str) or not cursor or cursor in seen:
+            if not isinstance(cursor, str) or not cursor.strip() or cursor in seen:
                 break
             seen.add(cursor)
             params["cursor"] = cursor
     except (OSError, RuntimeError, ValueError, asyncio.TimeoutError, asyncio.IncompleteReadError):
         pass
+    if catalog is not None:
+        out["models"] = catalog.visible()
     return out
 
 
